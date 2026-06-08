@@ -63,9 +63,9 @@ static int mbox_property(int file_desc, void *buf)
 {
     int ret_val = ioctl(file_desc, IOCTL_MBOX_PROPERTY, buf);
 
-    if (ret_val < 0) {
-        printf("ioctl_set_msg failed:%d\n", ret_val);
-    }
+    //if (ret_val < 0) {
+    //    printf("ioctl_set_msg failed:%d\n", ret_val);
+    //}
     return ret_val;
 }
 
@@ -84,7 +84,7 @@ static int mbox_open()
             return file_desc;
     }
     printf("Can't open device file: %s\n", devices[0]);
-    exit(-1);
+    return -1;
 }
 
 static void mbox_close(int file_desc) {
@@ -119,9 +119,14 @@ static unsigned gencmd(int file_desc, const char *command, char *result, int res
     p[i++] = 0x00000000; // end tag
     p[0] = i*sizeof *p; // actual size
 
-    mbox_property(file_desc, p);
-    // Safely copies up to result_len - 1 characters and guarantees a \0 at the end
-    snprintf(result, result_len, "%s", (const char *)(p+6));
+	int ret;
+	ret = mbox_property(file_desc, p);
+	if (ret < 0) {
+		//printf("ioctl_set_msg failed:%d\n", ret_val);
+		return ret;
+	}
+	// Safely copies up to result_len - 1 characters and guarantees a \0 at the end
+	snprintf(result, result_len, "%s", (const char *)(p+6));
 
     return p[5];
 }
@@ -149,15 +154,22 @@ int rpi_temp(int argc, char **argv)
     }
 
     int mb = mbox_open();
+	if (mb < 0) {
+		return fail("Can't open any mbox devices");
+	}
     const char command[] = "measure_temp";
     char result[MAX_STRING] = {0};
     char msg[MAX_STRING] = {0};
 
     int ret = gencmd(mb, command, result, sizeof result);
-    if (ret) {
-        snprintf(msg, MAX_STRING, "vc_gencmd_read_response returned %d\n", ret);
-        return fail(msg);
-    }
+	if (ret) {
+		snprintf(msg, MAX_STRING, "vc_gencmd_read_response returned %d\n", ret);
+		return fail(msg);
+	}
+	if (ret < 0) {
+		snprintf(msg, MAX_STRING, "ioctl_set_msg failed:%d\n", ret_val);
+		return fail(msg);
+	}
     mbox_close(mb);
 
     float temp;
