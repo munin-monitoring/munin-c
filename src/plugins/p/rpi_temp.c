@@ -167,7 +167,7 @@ int rpi_temp(int argc, char **argv)
 		return fail(msg);
 	}
 	if (ret < 0) {
-		snprintf(msg, MAX_STRING, "ioctl_set_msg failed:%d\n", ret_val);
+		snprintf(msg, MAX_STRING, "ioctl_set_msg failed:%d\n", ret);
 		return fail(msg);
 	}
     mbox_close(mb);

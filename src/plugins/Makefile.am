@@ -33,6 +33,7 @@ munin_plugins_c_SOURCES = \
 	p/threads.c \
 	p/memory.c \
 	p/uptime.c \
+	p/rpi_temp.c \
 	main.c
 man_MANS = munin-plugins-c.1
 CLEANFILES = $(man_MANS)
