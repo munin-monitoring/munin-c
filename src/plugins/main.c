@@ -37,6 +37,7 @@ static int busybox(int argc, char **argv)
 	puts("swap");
 	puts("threads");
 	puts("uptime");
+	puts("rpi_temp");
 
 	if (argc > 2) {
 		puts("memory");
@@ -117,6 +118,10 @@ int main(int argc, char **argv)
 	case 'u':
 		if (!strcmp(progname, "uptime"))
 			return uptime(argc, argv);
+		break;
+	case 'r':
+		if (!strcmp(progname, "rpi_temp"))
+			return rpi_temp(argc, argv);
 		break;
 	}
 	return fail("unknown basename");

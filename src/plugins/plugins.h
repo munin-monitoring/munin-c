@@ -27,5 +27,6 @@ int processes(int argc, char **argv);
 int swap(int argc, char **argv);
 int threads(int argc, char **argv);
 int uptime(int argc, char **argv);
+int rpi_temp(int argc, char **argv);
 
 #endif
